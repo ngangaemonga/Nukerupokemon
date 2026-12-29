@@ -3,12 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>みんなで作るTier表（10点満点評価）</title>
+<title>みんなで作るTier表（ポケモン＆トレーナー）</title>
 <style>
   body { font-family: sans-serif; background: #181818; color: #fff; margin: 0; padding: 12px; }
   h1 { font-size: 1.15rem; text-align: center; margin: 4px 0; }
   .info { font-size: 0.78rem; color: #aaa; text-align: center; margin-bottom: 10px; }
-  
+
+  /* カテゴリ切替バー（ポケモン / トレーナー） */
+  .mode-bar { display: flex; gap: 6px; margin-bottom: 10px; background: #111; padding: 4px; border-radius: 8px; border: 1px solid #333; }
+  .mode-btn { flex: 1; padding: 9px 4px; background: transparent; border: none; color: #999; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.88rem; transition: 0.15s; }
+  .mode-btn.active.pkmn { background: #1e88e5; color: #fff; }
+  .mode-btn.active.trnr { background: #d81b60; color: #fff; }
+
   .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
   .tab { flex: 1; padding: 10px 4px; background: #333; border: none; color: #fff; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.82rem; }
   .tab.active { background: #e53935; }
@@ -23,16 +29,16 @@
   .rank-B  { background: #dce775; }
   .rank-C  { background: #81c784; }
   .rank-D  { background: #64b5f6; }
-  
+
   .tier-items { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px; align-items: center; flex: 1; }
-  .tier-item { width: 60px; text-align: center; background: #333; border-radius: 4px; padding: 3px 2px; cursor: pointer; border: 1px solid transparent; }
+  .tier-item { width: 64px; text-align: center; background: #333; border-radius: 4px; padding: 3px 2px; cursor: pointer; border: 1px solid transparent; }
   .tier-item:active { border-color: #ffeb3b; }
-  .tier-item img { width: 46px; height: 46px; object-fit: contain; display: block; margin: 0 auto; image-rendering: pixelated; }
-  .tier-item .name { font-size: 0.6rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .tier-item img { width: 48px; height: 48px; object-fit: contain; display: block; margin: 0 auto; image-rendering: pixelated; }
+  .tier-item .name { font-size: 0.58rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
   .tier-item .score-badge { font-size: 0.62rem; background: #000b; color: #ffeb3b; padding: 1px 4px; border-radius: 3px; font-weight: bold; display: inline-block; margin-top: 2px; }
 
   /* 代替アイコンバッジ */
-  .fallback-icon { width: 46px; height: 46px; margin: 0 auto; border-radius: 6px; background: linear-gradient(135deg, #5c6bc0, #ec407a); display: flex; align-items: center; justify-content: center; font-size: 0.62rem; font-weight: bold; color: #fff; text-align: center; line-height: 1.1; padding: 2px; box-sizing: border-box; flex-shrink: 0; }
+  .fallback-icon { width: 48px; height: 48px; margin: 0 auto; border-radius: 6px; background: linear-gradient(135deg, #5c6bc0, #ec407a); display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: bold; color: #fff; text-align: center; line-height: 1.15; padding: 2px; box-sizing: border-box; flex-shrink: 0; overflow: hidden; word-break: break-all; }
 
   /* 検索・フィルター */
   .search-box { width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #555; background: #262626; color: #fff; font-size: 0.9rem; }
@@ -40,12 +46,12 @@
   /* 10点満点評価カード */
   .rate-card { background: #242424; border: 1px solid #383838; border-radius: 8px; padding: 9px; margin-bottom: 8px; }
   .rate-header { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
-  .rate-header img { width: 46px; height: 46px; object-fit: contain; background: #333; border-radius: 6px; image-rendering: pixelated; }
+  .rate-header img { width: 48px; height: 48px; object-fit: contain; background: #333; border-radius: 6px; image-rendering: pixelated; }
   .rate-header .title-wrap { flex: 1; }
   .rate-header .title { font-weight: bold; font-size: 0.95rem; }
   .rate-header .avg-sub { font-size: 0.72rem; color: #aaa; margin-top: 2px; }
   .rate-header .current-val { font-size: 0.85rem; color: #ffeb3b; font-weight: bold; }
-  
+
   .score-buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
   .score-btn { padding: 8px 0; background: #333; border: 1px solid #555; color: #fff; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.9rem; }
   .score-btn.active { background: #ff9800; color: #111; border-color: #ff9800; }
@@ -55,15 +61,25 @@
   .submit-btn:disabled { background: #555; }
 
   /* 相関分析画面 */
-  .corr-select { width: 100%; padding: 10px; border-radius: 6px; background: #2a2a2a; color: #fff; border: 1px solid #555; font-size: 0.95rem; margin-bottom: 8px; }
+  .corr-box { background: #222; border: 1px solid #3a3a3a; border-radius: 8px; padding: 8px; margin-bottom: 10px; }
+  .corr-label { font-size: 0.72rem; color: #bbb; margin-bottom: 4px; display: block; font-weight: bold; }
+  .corr-select { width: 100%; padding: 10px; border-radius: 6px; background: #2a2a2a; color: #fff; border: 1px solid #555; font-size: 0.95rem; }
+  .filter-toggle { display: flex; gap: 5px; margin-bottom: 8px; }
+  .filter-btn { flex: 1; padding: 7px 4px; background: #2c2c2c; border: 1px solid #555; color: #ccc; border-radius: 6px; font-size: 0.75rem; font-weight: bold; cursor: pointer; }
+  .filter-btn.active { background: #00897b; color: #fff; border-color: #00897b; }
+
   .sort-toggle { display: flex; gap: 6px; margin-bottom: 12px; }
   .sort-btn { flex: 1; padding: 8px 4px; background: #2c2c2c; border: 1px solid #555; color: #ccc; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
   .sort-btn.active { background: #ff9800; color: #111; border-color: #ff9800; }
 
   .corr-card { display: flex; align-items: center; gap: 10px; background: #242424; border: 1px solid #383838; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; }
   .corr-rank { font-weight: bold; font-size: 0.95rem; color: #ffeb3b; width: 26px; text-align: center; flex-shrink: 0; }
-  .corr-card img { width: 42px; height: 42px; object-fit: contain; image-rendering: pixelated; flex-shrink: 0; }
+  .corr-card img { width: 44px; height: 44px; object-fit: contain; image-rendering: pixelated; flex-shrink: 0; }
   .corr-info { flex: 1; min-width: 0; }
+  .corr-name-row { display: flex; align-items: center; gap: 5px; }
+  .cat-tag { font-size: 0.6rem; padding: 1px 5px; border-radius: 3px; font-weight: bold; flex-shrink: 0; }
+  .cat-pkmn { background: #1565c0; color: #fff; }
+  .cat-trnr { background: #ad1457; color: #fff; }
   .corr-name { font-weight: bold; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .corr-sub { font-size: 0.72rem; color: #bbb; margin-top: 2px; }
   .corr-score-box { text-align: right; flex-shrink: 0; }
@@ -72,12 +88,20 @@
   .diff-plus { color: #ff7043; }
   .diff-minus { color: #64b5f6; }
   .diff-zero { color: #aaa; }
+
+  .credit { font-size: 0.65rem; color: #777; text-align: center; margin-top: 20px; line-height: 1.4; }
 </style>
 </head>
 <body>
 
 <h1>🏆 みんなで作るTier表（10点満点評価）</h1>
 <div class="info" id="vote-count">総投票数: 読み込み中...</div>
+
+<!-- カテゴリ切り替え（ポケモン / トレーナー） -->
+<div class="mode-bar">
+  <button class="mode-btn active pkmn" id="mode-pokemon" onclick="switchMode('pokemon')">⚡ ポケモン (110)</button>
+  <button class="mode-btn trnr" id="mode-trainer" onclick="switchMode('trainer')">🧢 女性トレーナー (118)</button>
+</div>
 
 <div class="tabs">
   <button class="tab active" id="tab-result" onclick="switchTab('result')">📊 総合Tier</button>
@@ -87,14 +111,14 @@
 
 <!-- 総合Tier表 -->
 <div id="view-result">
-  <div class="info">※アイコンをタップすると「この子を高評価した人の推し傾向」が見られます</div>
+  <div class="info">※アイコンをタップすると「このキャラを高評価した人の推し傾向（ポケモン＆トレーナー横断）」が見られます</div>
   <div id="result-board"></div>
 </div>
 
 <!-- 投票・変更画面 -->
 <div id="view-vote" style="display:none;">
   <div class="info" id="vote-status-msg">現在の平均点が高い順に表示しています（何度でも変更できます）</div>
-  <input type="text" class="search-box" id="search-input" placeholder="🔍 名前で絞り込み（例：サーナイト、ピカチュウ...）" oninput="renderVoteList()">
+  <input type="text" class="search-box" id="search-input" placeholder="🔍 名前で絞り込み..." oninput="renderVoteList()">
   <div id="vote-list"></div>
   <div class="submit-area">
     <button class="submit-btn" id="submit-btn" onclick="submitVote()">評価を送信する</button>
@@ -103,13 +127,25 @@
 
 <!-- 相関・比較画面 -->
 <div id="view-corr" style="display:none;">
-  <div class="info">選んだ対象を「8点以上」で高評価した人が、他に高く評価しているポケモンを一覧表示します</div>
-  <select class="corr-select" id="corr-select" onchange="renderCorrelation()"></select>
+  <div class="info">選んだ対象を「8点以上」で高評価した人が、他に高く評価しているキャラを横断表示します</div>
+  <div class="corr-box">
+    <span class="corr-label">① 基準にするキャラを選択（ポケモン＆トレーナー全228体）</span>
+    <select class="corr-select" id="corr-select" onchange="renderCorrelation()"></select>
+  </div>
+  <div class="filter-toggle">
+    <button class="filter-btn active" id="cfilter-all" onclick="setCorrFilter('all')">🌐 すべて表示</button>
+    <button class="filter-btn" id="cfilter-pokemon" onclick="setCorrFilter('pokemon')">⚡ ポケモンのみ</button>
+    <button class="filter-btn" id="cfilter-trainer" onclick="setCorrFilter('trainer')">🧢 トレーナーのみ</button>
+  </div>
   <div class="sort-toggle">
     <button class="sort-btn active" id="sort-avg" onclick="setCorrSort('avg')">⭐ ファン高評価順</button>
     <button class="sort-btn" id="sort-diff" onclick="setCorrSort('diff')">🔥 全体比＋順（偏愛度）</button>
   </div>
   <div id="corr-result"></div>
+</div>
+
+<div class="credit">
+  Sprites: PokéAPI / Pokémon Showdown (Trainer Sprites by Pokémon Showdown community)
 </div>
 
 <script type="module">
@@ -132,121 +168,276 @@
   const db = getFirestore(app);
   const COLLECTION_NAME = "votes_v2";
 
-  const IMG_BASE = "https://raw.githubusercontent." + "com/PokeAPI/sprites/master/sprites/pokemon/";
+  const PKMN_IMG_BASE = "https://raw.githubusercontent." + "com/PokeAPI/sprites/master/sprites/pokemon/";
+  const TRNR_IMG_BASE = "https://play.pokemonshowdown." + "com/sprites/trainers/";
 
-  // 全110体リスト
-  const ITEMS = [
-    { id: "meloetta",          name: "メロエッタ",             sprite: "648.png" },
-    { id: "meloetta_step",     name: "メロエッタ(ステップ)",   sprite: "10018.png" },
-    { id: "mismagius",         name: "ムウマージ",             sprite: "429.png" },
-    { id: "flutter_mane",      name: "ハバタクカミ",           sprite: "987.png" },
-    { id: "kirlia",            name: "キルリア",               sprite: "281.png" },
-    { id: "gardevoir",         name: "サーナイト",             sprite: "282.png" },
-    { id: "mega_gardevoir",    name: "メガサーナイト",         sprite: "10051.png" },
-    { id: "latias",            name: "ラティアス",             sprite: "380.png" },
-    { id: "mawile",            name: "クチート",               sprite: "303.png" },
-    { id: "mega_mawile",       name: "メガクチート",           sprite: "10052.png" },
-    { id: "petilil",           name: "チュリネ",               sprite: "548.png" },
-    { id: "lilligant",         name: "ドレディア",             sprite: "549.png" },
-    { id: "hisui_lilligant",   name: "ヒスイドレディア",       sprite: "10237.png" },
-    { id: "whimsicott",        name: "エルフーン",             sprite: "547.png" },
-    { id: "mesprit",           name: "エムリット",             sprite: "481.png" },
-    { id: "uxie",              name: "ユクシー",               sprite: "480.png" },
-    { id: "azelf",             name: "アグノム",               sprite: "482.png" },
-    { id: "tapu_lele",         name: "カプ・テテフ",           sprite: "786.png" },
-    { id: "tapu_fini",         name: "カプ・レヒレ",           sprite: "788.png" },
-    { id: "tapu_koko",         name: "カプ・コケコ",           sprite: "785.png" },
-    { id: "tapu_bulu",         name: "カプ・ブルル",           sprite: "787.png" },
-    { id: "lurantis",          name: "ラランテス",             sprite: "754.png" },
-    { id: "lunala",            name: "ルナアーラ",             sprite: "792.png" },
-    { id: "nihilego",          name: "ウツロイド",             sprite: "793.png" },
-    { id: "pheromosa",         name: "フェローチェ",           sprite: "795.png" },
-    { id: "steenee",           name: "アママイコ",             sprite: "762.png" },
-    { id: "tsareena",          name: "アマージョ",             sprite: "763.png" },
-    { id: "amaura",            name: "アマルス",               sprite: "698.png" },
-    { id: "aurorus",           name: "アマルルガ",             sprite: "699.png" },
-    { id: "sylveon",           name: "ニンフィア",             sprite: "700.png" },
-    { id: "leafeon",           name: "リーフィア",             sprite: "470.png" },
-    { id: "glaceon",           name: "グレイシア",             sprite: "471.png" },
-    { id: "umbreon",           name: "ブラッキー",             sprite: "197.png" },
-    { id: "espeon",            name: "エーフィ",               sprite: "196.png" },
-    { id: "jolteon",           name: "サンダース",             sprite: "135.png" },
-    { id: "vaporeon",          name: "シャワーズ",             sprite: "134.png" },
-    { id: "flareon",           name: "ブースター",             sprite: "136.png" },
-    { id: "meowstic_f",        name: "ニャオニクス(めす)",     sprite: "10025.png" },
-    { id: "meowscarada",       name: "マスカーニャ",           sprite: "908.png" },
-    { id: "jirachi",           name: "ジラーチ",               sprite: "385.png" },
-    { id: "shaymin_land",      name: "シェイミ(ランド)",       sprite: "492.png" },
-    { id: "celebi",            name: "セレビィ",               sprite: "251.png" },
-    { id: "mew",               name: "ミュウ",                 sprite: "151.png" },
-    { id: "manaphy",           name: "マナフィ",               sprite: "490.png" },
-    { id: "phione",            name: "フィオネ",               sprite: "489.png" },
-    { id: "diancie",           name: "ディアンシー",           sprite: "719.png" },
-    { id: "mega_diancie",      name: "メガディアンシー",       sprite: "10075.png" },
-    { id: "magearna",          name: "マギアナ",               sprite: "801.png" },
-    { id: "primarina",         name: "アシレーヌ",             sprite: "730.png" },
-    { id: "incineroar",        name: "ガオガエン",             sprite: "727.png" },
-    { id: "lopunny",           name: "ミミロップ",             sprite: "428.png" },
-    { id: "mega_lopunny",      name: "メガミミロップ",         sprite: "10088.png" },
-    { id: "milotic",           name: "ミロカロス",             sprite: "350.png" },
-    { id: "froslass",          name: "ユキメノコ",             sprite: "478.png" },
-    { id: "mega_froslass",     name: "メガユキメノコ",         sprite: "mega_froslass.png", badge: "メガユキ" },
-    { id: "hattrem",           name: "テブリム",               sprite: "857.png" },
-    { id: "hatterene",         name: "ブリムオン",             sprite: "858.png" },
-    { id: "roserade",          name: "ロズレイド",             sprite: "407.png" },
-    { id: "salazzle",          name: "エンニュート",           sprite: "758.png" },
-    { id: "serperior",         name: "ジャローダ",             sprite: "497.png" },
-    { id: "ogerpon",           name: "オーガポン",             sprite: "1017.png" },
-    { id: "floette",           name: "フラエッテ",             sprite: "670.png" },
-    { id: "floette_eternal",   name: "フラエッテ(えいえん)",   sprite: "10061.png" },
-    { id: "mega_floette",      name: "メガフラエッテ",         sprite: "mega_floette.png", badge: "メガフラ" },
-    { id: "florges",           name: "フラージェス",           sprite: "671.png" },
-    { id: "alcremie",          name: "マホイップ",             sprite: "869.png" },
-    { id: "mahopoyo",          name: "マホぽよ",               sprite: "mahopoyo.png", badge: "マホぽよ" },
-    { id: "braixen",           name: "テールナー",             sprite: "654.png" },
-    { id: "delphox",           name: "マフォクシー",           sprite: "655.png" },
-    { id: "mega_delphox",      name: "メガマフォクシー",       sprite: "mega_delphox.png", badge: "メガマフォ" },
-    { id: "cinccino",          name: "チラチーノ",             sprite: "573.png" },
-    { id: "vulpix",            name: "ロコン",                 sprite: "37.png" },
-    { id: "ninetales",         name: "キュウコン",             sprite: "38.png" },
-    { id: "alola_vulpix",      name: "アローラロコン",         sprite: "10103.png" },
-    { id: "alola_ninetales",   name: "アローラキュウコン",     sprite: "10104.png" },
-    { id: "lapras",            name: "ラプラス",               sprite: "131.png" },
-    { id: "enamorus",          name: "ラブトロス",             sprite: "905.png" },
-    { id: "pichu",             name: "ピチュー",               sprite: "172.png" },
-    { id: "pikachu",           name: "ピカチュウ",             sprite: "25.png" },
-    { id: "usuiro_pikachu",    name: "うすいろピカチュウ",     sprite: "usuiro_pikachu.png", badge: "うすチュウ" },
-    { id: "raichu",            name: "ライチュウ",             sprite: "26.png" },
-    { id: "alola_raichu",      name: "アローラライチュウ",     sprite: "10100.png" },
-    { id: "plusle",            name: "プラスル",               sprite: "311.png" },
-    { id: "minun",             name: "マイナン",               sprite: "312.png" },
-    { id: "pachirisu",         name: "パチリス",               sprite: "417.png" },
-    { id: "emolga",            name: "エモンガ",               sprite: "587.png" },
-    { id: "dedenne",           name: "デデンネ",               sprite: "702.png" },
-    { id: "togedemaru",        name: "トゲデマル",             sprite: "777.png" },
-    { id: "morpeko",           name: "モルペコ",               sprite: "877.png" },
-    { id: "pawmi",             name: "パモ",                   sprite: "921.png" },
-    { id: "pawmo",             name: "パモット",               sprite: "922.png" },
-    { id: "pawmot",            name: "パーモット",             sprite: "923.png" },
-    { id: "lucario",           name: "ルカリオ",               sprite: "448.png" },
-    { id: "zeraora",           name: "ゼラオラ",               sprite: "807.png" },
-    { id: "zoroark",           name: "ゾロアーク",             sprite: "571.png" },
-    { id: "hisui_zoroark",     name: "ヒスイゾロアーク",       sprite: "10239.png" },
-    { id: "lugia",             name: "ルギア",                 sprite: "249.png" },
-    { id: "heatran",           name: "ヒードラン",             sprite: "485.png" },
-    { id: "cherrim_overcast",  name: "チェリム(ネガ)",         sprite: "421.png" },
-    { id: "cherrim_sunshine",  name: "チェリム(ポジ)",         sprite: "421-sunshine.png" },
-    { id: "oricorio_pom",      name: "オドリドリ(ぱちぱち)",   sprite: "741.png" },
-    { id: "oricorio_baile",    name: "オドリドリ(めらめら)",   sprite: "10123.png" },
-    { id: "oricorio_pau",      name: "オドリドリ(ふらふら)",   sprite: "10124.png" },
-    { id: "oricorio_sensu",    name: "オドリドリ(まいまい)",   sprite: "10125.png" },
-    { id: "ribombee",          name: "アブリボン",             sprite: "743.png" },
-    { id: "gourgeist",         name: "パンプジン",             sprite: "711.png" },
-    { id: "zacian",            name: "ザシアン",               sprite: "888.png" },
-    { id: "machamp",           name: "カイリキー",             sprite: "68.png" },
-    { id: "makuhita",          name: "マクノシタ",             sprite: "296.png" },
-    { id: "tinkaton",          name: "デカヌチャン",           sprite: "959.png" }
+  // ポケモン110体リスト（既存のFirestoreデータ互換のためID維持）
+  const POKEMON_ITEMS = [
+    { id: "meloetta",          cat: "pokemon", name: "メロエッタ",             sprite: "648.png" },
+    { id: "meloetta_step",     cat: "pokemon", name: "メロエッタ(ステップ)",   sprite: "10018.png" },
+    { id: "mismagius",         cat: "pokemon", name: "ムウマージ",             sprite: "429.png" },
+    { id: "flutter_mane",      cat: "pokemon", name: "ハバタクカミ",           sprite: "987.png" },
+    { id: "kirlia",            cat: "pokemon", name: "キルリア",               sprite: "281.png" },
+    { id: "gardevoir",         cat: "pokemon", name: "サーナイト",             sprite: "282.png" },
+    { id: "mega_gardevoir",    cat: "pokemon", name: "メガサーナイト",         sprite: "10051.png" },
+    { id: "latias",            cat: "pokemon", name: "ラティアス",             sprite: "380.png" },
+    { id: "mawile",            cat: "pokemon", name: "クチート",               sprite: "303.png" },
+    { id: "mega_mawile",       cat: "pokemon", name: "メガクチート",           sprite: "10052.png" },
+    { id: "petilil",           cat: "pokemon", name: "チュリネ",               sprite: "548.png" },
+    { id: "lilligant",         cat: "pokemon", name: "ドレディア",             sprite: "549.png" },
+    { id: "hisui_lilligant",   cat: "pokemon", name: "ヒスイドレディア",       sprite: "10237.png" },
+    { id: "whimsicott",        cat: "pokemon", name: "エルフーン",             sprite: "547.png" },
+    { id: "mesprit",           cat: "pokemon", name: "エムリット",             sprite: "481.png" },
+    { id: "uxie",              cat: "pokemon", name: "ユクシー",               sprite: "480.png" },
+    { id: "azelf",             cat: "pokemon", name: "アグノム",               sprite: "482.png" },
+    { id: "tapu_lele",         cat: "pokemon", name: "カプ・テテフ",           sprite: "786.png" },
+    { id: "tapu_fini",         cat: "pokemon", name: "カプ・レヒレ",           sprite: "788.png" },
+    { id: "tapu_koko",         cat: "pokemon", name: "カプ・コケコ",           sprite: "785.png" },
+    { id: "tapu_bulu",         cat: "pokemon", name: "カプ・ブルル",           sprite: "787.png" },
+    { id: "lurantis",          cat: "pokemon", name: "ラランテス",             sprite: "754.png" },
+    { id: "lunala",            cat: "pokemon", name: "ルナアーラ",             sprite: "792.png" },
+    { id: "nihilego",          cat: "pokemon", name: "ウツロイド",             sprite: "793.png" },
+    { id: "pheromosa",         cat: "pokemon", name: "フェローチェ",           sprite: "795.png" },
+    { id: "steenee",           cat: "pokemon", name: "アママイコ",             sprite: "762.png" },
+    { id: "tsareena",          cat: "pokemon", name: "アマージョ",             sprite: "763.png" },
+    { id: "amaura",            cat: "pokemon", name: "アマルス",               sprite: "698.png" },
+    { id: "aurorus",           cat: "pokemon", name: "アマルルガ",             sprite: "699.png" },
+    { id: "sylveon",           cat: "pokemon", name: "ニンフィア",             sprite: "700.png" },
+    { id: "leafeon",           cat: "pokemon", name: "リーフィア",             sprite: "470.png" },
+    { id: "glaceon",           cat: "pokemon", name: "グレイシア",             sprite: "471.png" },
+    { id: "umbreon",           cat: "pokemon", name: "ブラッキー",             sprite: "197.png" },
+    { id: "espeon",            cat: "pokemon", name: "エーフィ",               sprite: "196.png" },
+    { id: "jolteon",           cat: "pokemon", name: "サンダース",             sprite: "135.png" },
+    { id: "vaporeon",          cat: "pokemon", name: "シャワーズ",             sprite: "134.png" },
+    { id: "flareon",           cat: "pokemon", name: "ブースター",             sprite: "136.png" },
+    { id: "meowstic_f",        cat: "pokemon", name: "ニャオニクス(めす)",     sprite: "10025.png" },
+    { id: "meowscarada",       cat: "pokemon", name: "マスカーニャ",           sprite: "908.png" },
+    { id: "jirachi",           cat: "pokemon", name: "ジラーチ",               sprite: "385.png" },
+    { id: "shaymin_land",      cat: "pokemon", name: "シェイミ(ランド)",       sprite: "492.png" },
+    { id: "celebi",            cat: "pokemon", name: "セレビィ",               sprite: "251.png" },
+    { id: "mew",               cat: "pokemon", name: "ミュウ",                 sprite: "151.png" },
+    { id: "manaphy",           cat: "pokemon", name: "マナフィ",               sprite: "490.png" },
+    { id: "phione",            cat: "pokemon", name: "フィオネ",               sprite: "489.png" },
+    { id: "diancie",           cat: "pokemon", name: "ディアンシー",           sprite: "719.png" },
+    { id: "mega_diancie",      cat: "pokemon", name: "メガディアンシー",       sprite: "10075.png" },
+    { id: "magearna",          cat: "pokemon", name: "マギアナ",               sprite: "801.png" },
+    { id: "primarina",         cat: "pokemon", name: "アシレーヌ",             sprite: "730.png" },
+    { id: "incineroar",        cat: "pokemon", name: "ガオガエン",             sprite: "727.png" },
+    { id: "lopunny",           cat: "pokemon", name: "ミミロップ",             sprite: "428.png" },
+    { id: "mega_lopunny",      cat: "pokemon", name: "メガミミロップ",         sprite: "10088.png" },
+    { id: "milotic",           cat: "pokemon", name: "ミロカロス",             sprite: "350.png" },
+    { id: "froslass",          cat: "pokemon", name: "ユキメノコ",             sprite: "478.png" },
+    { id: "mega_froslass",     cat: "pokemon", name: "メガユキメノコ",         sprite: "mega_froslass.png", badge: "メガユキ" },
+    { id: "hattrem",           cat: "pokemon", name: "テブリム",               sprite: "857.png" },
+    { id: "hatterene",         cat: "pokemon", name: "ブリムオン",             sprite: "858.png" },
+    { id: "roserade",          cat: "pokemon", name: "ロズレイド",             sprite: "407.png" },
+    { id: "salazzle",          cat: "pokemon", name: "エンニュート",           sprite: "758.png" },
+    { id: "serperior",         cat: "pokemon", name: "ジャローダ",             sprite: "497.png" },
+    { id: "ogerpon",           cat: "pokemon", name: "オーガポン",             sprite: "1017.png" },
+    { id: "floette",           cat: "pokemon", name: "フラエッテ",             sprite: "670.png" },
+    { id: "floette_eternal",   cat: "pokemon", name: "フラエッテ(えいえん)",   sprite: "10061.png" },
+    { id: "mega_floette",      cat: "pokemon", name: "メガフラエッテ",         sprite: "mega_floette.png", badge: "メガフラ" },
+    { id: "florges",           cat: "pokemon", name: "フラージェス",           sprite: "671.png" },
+    { id: "alcremie",          cat: "pokemon", name: "マホイップ",             sprite: "869.png" },
+    { id: "mahopoyo",          cat: "pokemon", name: "マホぽよ",               sprite: "mahopoyo.png", badge: "マホぽよ" },
+    { id: "braixen",           cat: "pokemon", name: "テールナー",             sprite: "654.png" },
+    { id: "delphox",           cat: "pokemon", name: "マフォクシー",           sprite: "655.png" },
+    { id: "mega_delphox",      cat: "pokemon", name: "メガマフォクシー",       sprite: "mega_delphox.png", badge: "メガマフォ" },
+    { id: "cinccino",          cat: "pokemon", name: "チラチーノ",             sprite: "573.png" },
+    { id: "vulpix",            cat: "pokemon", name: "ロコン",                 sprite: "37.png" },
+    { id: "ninetales",         cat: "pokemon", name: "キュウコン",             sprite: "38.png" },
+    { id: "alola_vulpix",      cat: "pokemon", name: "アローラロコン",         sprite: "10103.png" },
+    { id: "alola_ninetales",   cat: "pokemon", name: "アローラキュウコン",     sprite: "10104.png" },
+    { id: "lapras",            cat: "pokemon", name: "ラプラス",               sprite: "131.png" },
+    { id: "enamorus",          cat: "pokemon", name: "ラブトロス",             sprite: "905.png" },
+    { id: "pichu",             cat: "pokemon", name: "ピチュー",               sprite: "172.png" },
+    { id: "pikachu",           cat: "pokemon", name: "ピカチュウ",             sprite: "25.png" },
+    { id: "usuiro_pikachu",    cat: "pokemon", name: "うすいろピカチュウ",     sprite: "usuiro_pikachu.png", badge: "うすチュウ" },
+    { id: "raichu",            cat: "pokemon", name: "ライチュウ",             sprite: "26.png" },
+    { id: "alola_raichu",      cat: "pokemon", name: "アローラライチュウ",     sprite: "10100.png" },
+    { id: "plusle",            cat: "pokemon", name: "プラスル",               sprite: "311.png" },
+    { id: "minun",             cat: "pokemon", name: "マイナン",               sprite: "312.png" },
+    { id: "pachirisu",         cat: "pokemon", name: "パチリス",               sprite: "417.png" },
+    { id: "emolga",            cat: "pokemon", name: "エモンガ",               sprite: "587.png" },
+    { id: "dedenne",           cat: "pokemon", name: "デデンネ",               sprite: "702.png" },
+    { id: "togedemaru",        cat: "pokemon", name: "トゲデマル",             sprite: "777.png" },
+    { id: "morpeko",           cat: "pokemon", name: "モルペコ",               sprite: "877.png" },
+    { id: "pawmi",             cat: "pokemon", name: "パモ",                   sprite: "921.png" },
+    { id: "pawmo",             cat: "pokemon", name: "パモット",               sprite: "922.png" },
+    { id: "pawmot",            cat: "pokemon", name: "パーモット",             sprite: "923.png" },
+    { id: "lucario",           cat: "pokemon", name: "ルカリオ",               sprite: "448.png" },
+    { id: "zeraora",           cat: "pokemon", name: "ゼラオラ",               sprite: "807.png" },
+    { id: "zoroark",           cat: "pokemon", name: "ゾロアーク",             sprite: "571.png" },
+    { id: "hisui_zoroark",     cat: "pokemon", name: "ヒスイゾロアーク",       sprite: "10239.png" },
+    { id: "lugia",             cat: "pokemon", name: "ルギア",                 sprite: "249.png" },
+    { id: "heatran",           cat: "pokemon", name: "ヒードラン",             sprite: "485.png" },
+    { id: "cherrim_overcast",  cat: "pokemon", name: "チェリム(ネガ)",         sprite: "421.png" },
+    { id: "cherrim_sunshine",  cat: "pokemon", name: "チェリム(ポジ)",         sprite: "421-sunshine.png" },
+    { id: "oricorio_pom",      cat: "pokemon", name: "オドリドリ(ぱちぱち)",   sprite: "741.png" },
+    { id: "oricorio_baile",    cat: "pokemon", name: "オドリドリ(めらめら)",   sprite: "10123.png" },
+    { id: "oricorio_pau",      cat: "pokemon", name: "オドリドリ(ふらふら)",   sprite: "10124.png" },
+    { id: "oricorio_sensu",    cat: "pokemon", name: "オドリドリ(まいまい)",   sprite: "10125.png" },
+    { id: "ribombee",          cat: "pokemon", name: "アブリボン",             sprite: "743.png" },
+    { id: "gourgeist",         cat: "pokemon", name: "パンプジン",             sprite: "711.png" },
+    { id: "zacian",            cat: "pokemon", name: "ザシアン",               sprite: "888.png" },
+    { id: "machamp",           cat: "pokemon", name: "カイリキー",             sprite: "68.png" },
+    { id: "makuhita",          cat: "pokemon", name: "マクノシタ",             sprite: "296.png" },
+    { id: "tinkaton",          cat: "pokemon", name: "デカヌチャン",           sprite: "959.png" }
   ];
+  // 女性トレーナー118名リスト（XY / Z-A分離、Showdownスプライト＆未収録フォールバック対応）
+  const TRAINER_ITEMS = [
+    // カントー・ジョウト
+    { id: "tr_misty",          cat: "trainer", name: "カスミ",               sprite: "misty.png" },
+    { id: "tr_erika",          cat: "trainer", name: "エリカ",               sprite: "erika.png" },
+    { id: "tr_sabrina",        cat: "trainer", name: "ナツメ",               sprite: "sabrina.png" },
+    { id: "tr_lorelei",        cat: "trainer", name: "カンナ",               sprite: "lorelei.png" },
+    { id: "tr_leaf",           cat: "trainer", name: "リーフ",               sprite: "leaf-gen3.png" },
+    { id: "tr_elaine",         cat: "trainer", name: "アユミ",               sprite: "elaine.png" },
+    { id: "tr_green",          cat: "trainer", name: "ブルー",               sprite: "green.png" },
+    { id: "tr_whitney",        cat: "trainer", name: "アカネ",               sprite: "whitney.png" },
+    { id: "tr_jasmine",        cat: "trainer", name: "ミカン",               sprite: "jasmine.png" },
+    { id: "tr_clair",          cat: "trainer", name: "イブキ",               sprite: "clair.png" },
+    { id: "tr_janine",         cat: "trainer", name: "アンズ",               sprite: "janine.png" },
+    { id: "tr_karen",          cat: "trainer", name: "カリン",               sprite: "karen.png" },
+    { id: "tr_kris",           cat: "trainer", name: "クリス",               sprite: "kris.png" },
+    { id: "tr_lyra",           cat: "trainer", name: "コトネ",               sprite: "lyra.png" },
+
+    // ホウエン
+    { id: "tr_may",            cat: "trainer", name: "ハルカ",               sprite: "may.png" },
+    { id: "tr_roxanne",        cat: "trainer", name: "ツツジ",               sprite: "roxanne.png" },
+    { id: "tr_flannery",       cat: "trainer", name: "アスナ",               sprite: "flannery.png" },
+    { id: "tr_winona",         cat: "trainer", name: "ナギ",                 sprite: "winona.png" },
+    { id: "tr_liza",           cat: "trainer", name: "ラン",                 sprite: "liza.png" },
+    { id: "tr_glacia",         cat: "trainer", name: "プリム",               sprite: "glacia.png" },
+    { id: "tr_phoebe",         cat: "trainer", name: "フヨウ",               sprite: "phoebe.png" },
+    { id: "tr_courtney",       cat: "trainer", name: "カガリ",               sprite: "courtney.png" },
+    { id: "tr_shelly",         cat: "trainer", name: "イズミ",               sprite: "shelly.png" },
+    { id: "tr_lucy",           cat: "trainer", name: "アザミ",               sprite: "lucy.png" },
+    { id: "tr_greta",          cat: "trainer", name: "コゴミ",               sprite: "greta.png" },
+    { id: "tr_anabel",         cat: "trainer", name: "リラ",                 sprite: "anabel.png" },
+
+    // シンオウ
+    { id: "tr_dawn",           cat: "trainer", name: "ヒカリ",               sprite: "dawn.png" },
+    { id: "tr_gardenia",       cat: "trainer", name: "ナタネ",               sprite: "gardenia.png" },
+    { id: "tr_maylene",        cat: "trainer", name: "スモモ",               sprite: "maylene.png" },
+    { id: "tr_fantina",        cat: "trainer", name: "メリッサ",             sprite: "fantina.png" },
+    { id: "tr_candice",        cat: "trainer", name: "スズナ",               sprite: "candice.png" },
+    { id: "tr_bertha",         cat: "trainer", name: "キクノ",               sprite: "bertha.png" },
+    { id: "tr_cynthia",        cat: "trainer", name: "シロナ",               sprite: "cynthia.png" },
+    { id: "tr_mars",           cat: "trainer", name: "マーズ",               sprite: "mars.png" },
+    { id: "tr_jupiter",        cat: "trainer", name: "ジュピター",           sprite: "jupiter.png" },
+    { id: "tr_dahlia",         cat: "trainer", name: "ケイト",               sprite: "dahlia.png" },
+    { id: "tr_marley",         cat: "trainer", name: "マイ",                 sprite: "marley.png" },
+    { id: "tr_cheryl",         cat: "trainer", name: "モミ",                 sprite: "cheryl.png" },
+    { id: "tr_mira",           cat: "trainer", name: "ミル",                 sprite: "mira.png" },
+
+    // イッシュ
+    { id: "tr_hilda",          cat: "trainer", name: "トウコ",               sprite: "hilda.png" },
+    { id: "tr_rosa",           cat: "trainer", name: "メイ",                 sprite: "rosa.png" },
+    { id: "tr_bianca",         cat: "trainer", name: "ベル",                 sprite: "bianca.png" },
+    { id: "tr_lenora",         cat: "trainer", name: "アロエ",               sprite: "lenora.png" },
+    { id: "tr_elesa",          cat: "trainer", name: "カミツレ",             sprite: "elesa.png" },
+    { id: "tr_skyla",          cat: "trainer", name: "フウロ",               sprite: "skyla.png" },
+    { id: "tr_iris",           cat: "trainer", name: "アイリス",             sprite: "iris.png" },
+    { id: "tr_roxie",          cat: "trainer", name: "ホミカ",               sprite: "roxie.png" },
+    { id: "tr_shauntal",       cat: "trainer", name: "シキミ",               sprite: "shauntal.png" },
+    { id: "tr_caitlin",        cat: "trainer", name: "カトレア",             sprite: "caitlin.png" },
+    { id: "tr_juniper",        cat: "trainer", name: "アララギ博士",         sprite: "juniper.png" },
+    { id: "tr_yancy",          cat: "trainer", name: "ルリ",                 sprite: "yancy.png" },
+
+    // カロス（XY）
+    { id: "tr_serena",         cat: "trainer", name: "セレナ",               sprite: "serena.png" },
+    { id: "tr_shauna",         cat: "trainer", name: "サナ",                 sprite: "shauna.png" },
+    { id: "tr_sina",           cat: "trainer", name: "ジーナ",               sprite: "sina.png" },
+    { id: "tr_alexa",          cat: "trainer", name: "パンジー",             sprite: "alexa.png" },
+    { id: "tr_viola",          cat: "trainer", name: "ビオラ",               sprite: "viola.png" },
+    { id: "tr_korrina_xy",     cat: "trainer", name: "コルニ(XY)",           sprite: "korrina.png" },
+    { id: "tr_valerie",        cat: "trainer", name: "マーシュ",             sprite: "valerie.png" },
+    { id: "tr_olympia",        cat: "trainer", name: "ゴジカ",               sprite: "olympia.png" },
+    { id: "tr_malva",          cat: "trainer", name: "パキラ",               sprite: "malva.png" },
+    { id: "tr_drasna",         cat: "trainer", name: "ドラセナ",             sprite: "drasna.png" },
+    { id: "tr_diantha",        cat: "trainer", name: "カルネ",               sprite: "diantha.png" },
+    { id: "tr_aliana",         cat: "trainer", name: "アケビ",               sprite: "aliana.png" },
+    { id: "tr_bryony",         cat: "trainer", name: "コレア",               sprite: "bryony.png" },
+    { id: "tr_celosia",        cat: "trainer", name: "バラ",                 sprite: "celosia.png" },
+    { id: "tr_mable_xy",       cat: "trainer", name: "モミジ(XY)",           sprite: "mable.png" },
+    { id: "tr_nita",           cat: "trainer", name: "ラニュイ",             sprite: "nita.png" },
+    { id: "tr_evelyn",         cat: "trainer", name: "ルスワール",           sprite: "evelyn.png" },
+    { id: "tr_dana",           cat: "trainer", name: "ラジュルネ",           sprite: "dana.png" },
+    { id: "tr_morgan",         cat: "trainer", name: "ルミタン",             sprite: "morgan.png" },
+    { id: "tr_emma_xy",        cat: "trainer", name: "マチエール(XY)",       sprite: "emma.png" },
+    { id: "tr_zinnia",         cat: "trainer", name: "ヒガナ",               sprite: "zinnia.png" },
+
+    // アローラ
+    { id: "tr_selene",         cat: "trainer", name: "ミヅキ",               sprite: "selene.png" },
+    { id: "tr_lillie",         cat: "trainer", name: "リーリエ",             sprite: "lillie.png" },
+    { id: "tr_lana",           cat: "trainer", name: "スイレン",             sprite: "lana.png" },
+    { id: "tr_mallow",         cat: "trainer", name: "マオ",                 sprite: "mallow.png" },
+    { id: "tr_acerola",        cat: "trainer", name: "アセロラ",             sprite: "acerola.png" },
+    { id: "tr_mina",           cat: "trainer", name: "マツリカ",             sprite: "mina.png" },
+    { id: "tr_olivia",         cat: "trainer", name: "ライチ",               sprite: "olivia.png" },
+    { id: "tr_hapu",           cat: "trainer", name: "ハプウ",               sprite: "hapu.png" },
+    { id: "tr_kahili",         cat: "trainer", name: "カヒリ",               sprite: "kahili.png" },
+    { id: "tr_lusamine",       cat: "trainer", name: "ルザミーネ",           sprite: "lusamine.png" },
+    { id: "tr_plumeria",       cat: "trainer", name: "プルメリ",             sprite: "plumeria.png" },
+    { id: "tr_wicke",          cat: "trainer", name: "ビッケ",               sprite: "wicke.png" },
+    { id: "tr_burnet",         cat: "trainer", name: "バーネット博士",       sprite: "burnet.png" },
+    { id: "tr_soliera",        cat: "trainer", name: "アマモ",               sprite: "soliera.png" },
+    { id: "tr_phyco_f",        cat: "trainer", name: "ミリン",               sprite: "mirin.png", badge: "ミリン" },
+
+    // ガラル・ヒスイ
+    { id: "tr_gloria",         cat: "trainer", name: "ユウリ",               sprite: "gloria.png" },
+    { id: "tr_marnie",         cat: "trainer", name: "マリィ",               sprite: "marnie.png" },
+    { id: "tr_sonia",          cat: "trainer", name: "ソニア",               sprite: "sonia.png" },
+    { id: "tr_nessa",          cat: "trainer", name: "ルリナ",               sprite: "nessa.png" },
+    { id: "tr_bea",            cat: "trainer", name: "サイトウ",             sprite: "bea.png" },
+    { id: "tr_opal",           cat: "trainer", name: "ポプラ",               sprite: "opal.png" },
+    { id: "tr_melony",         cat: "trainer", name: "メロン",               sprite: "melony.png" },
+    { id: "tr_oleana",         cat: "trainer", name: "オリーヴ",             sprite: "oleana.png" },
+    { id: "tr_klara",          cat: "trainer", name: "クララ",               sprite: "klara.png" },
+    { id: "tr_honey",          cat: "trainer", name: "シャクヤ",             sprite: "honey.png" },
+    { id: "tr_akari",          cat: "trainer", name: "ショウ",               sprite: "akari.png" },
+    { id: "tr_irida",          cat: "trainer", name: "カイ",                 sprite: "irida.png" },
+    { id: "tr_cogita",         cat: "trainer", name: "コギト",               sprite: "cogita.png" },
+    { id: "tr_arezu",          cat: "trainer", name: "ヒナツ",               sprite: "arezu.png" },
+    { id: "tr_mai_hisui",      cat: "trainer", name: "ヨネ",                 sprite: "mai.png" },
+    { id: "tr_pesselle",       cat: "trainer", name: "キネ",                 sprite: "pesselle.png" },
+
+    // パルデア・キタカミ・ブルーベリー
+    { id: "tr_juliana",        cat: "trainer", name: "アオイ",               sprite: "juliana.png" },
+    { id: "tr_nemona",         cat: "trainer", name: "ネモ",                 sprite: "nemona.png" },
+    { id: "tr_penny",          cat: "trainer", name: "ボタン",               sprite: "penny.png" },
+    { id: "tr_katy",           cat: "trainer", name: "カエデ",               sprite: "katy.png" },
+    { id: "tr_iono",           cat: "trainer", name: "ナンジャモ",           sprite: "iono.png" },
+    { id: "tr_ryme",           cat: "trainer", name: "ライム",               sprite: "ryme.png" },
+    { id: "tr_tulip",          cat: "trainer", name: "リップ",               sprite: "tulip.png" },
+    { id: "tr_rika",           cat: "trainer", name: "チリ",                 sprite: "rika.png" },
+    { id: "tr_poppy",          cat: "trainer", name: "ポピー",               sprite: "poppy.png" },
+    { id: "tr_geeta",          cat: "trainer", name: "オモダカ",             sprite: "geeta.png" },
+    { id: "tr_mela",           cat: "trainer", name: "メロコ",               sprite: "mela.png" },
+    { id: "tr_eri",            cat: "trainer", name: "ビワ",                 sprite: "eri.png" },
+    { id: "tr_carmine",        cat: "trainer", name: "ゼイユ",               sprite: "carmine.png" },
+    { id: "tr_lacey",          cat: "trainer", name: "タロ",                 sprite: "lacey.png" },
+    { id: "tr_amarys",         cat: "trainer", name: "ネリネ",               sprite: "amarys.png" },
+    { id: "tr_perrin",         cat: "trainer", name: "サザレ",               sprite: "perrin.png" },
+    { id: "tr_briar",          cat: "trainer", name: "ブライア",             sprite: "briar.png" },
+
+    // Z-A（Showdown未収録時は自動フォールバックバッジ表示）
+    { id: "tr_seika_za",       cat: "trainer", name: "セイカ",               sprite: "seika.png" },
+    { id: "tr_taunie_za",      cat: "trainer", name: "タウニー",             sprite: "taunie.png" },
+    { id: "tr_deuro_za",       cat: "trainer", name: "デウロ",               sprite: "deuro.png" },
+    { id: "tr_mable_za",       cat: "trainer", name: "モミジ(Z-A)",          sprite: "mable-za.png" },
+    { id: "tr_emma_za",        cat: "trainer", name: "マチエール(Z-A)",      sprite: "emma-za.png" },
+    { id: "tr_kanari_za",      cat: "trainer", name: "カナリィ",             sprite: "kanari.png" },
+    { id: "tr_muku_za",        cat: "trainer", name: "ムク",                 sprite: "muku.png" },
+    { id: "tr_yukari_za",      cat: "trainer", name: "ユカリ",               sprite: "yukari.png" },
+    { id: "tr_harujio_za",     cat: "trainer", name: "ハルジオ",             sprite: "harujio.png" },
+    { id: "tr_gris_za",        cat: "trainer", name: "グリーズ",             sprite: "gris.png" },
+    { id: "tr_ansha_za",       cat: "trainer", name: "アンシャ",             sprite: "ansha.png" },
+    { id: "tr_korrina_za",     cat: "trainer", name: "コルニ(Z-A)",          sprite: "korrina-za.png" }
+  ];
+
+  const ALL_ITEMS = [...POKEMON_ITEMS, ...TRAINER_ITEMS];
 
   const TIER_DEFS = [
     { rank: "SS", min: 9.0, label: "9.0~" },
@@ -266,15 +457,44 @@
   let allVotes = [];
   let userScores = {};
   let globalStats = {};
-  let corrSortMode = "avg"; // "avg"（ファン高評価順） or "diff"（全体比＋順）
+  let currentMode = "pokemon";   // "pokemon" or "trainer"
+  let corrFilterMode = "all";    // "all", "pokemon", "trainer"
+  let corrSortMode = "avg";      // "avg" or "diff"
+
+  function getActiveList() {
+    return currentMode === "pokemon" ? POKEMON_ITEMS : TRAINER_ITEMS;
+  }
 
   function getIconHTML(item, lazy = false) {
     if (item.badge) {
       return `<div class="fallback-icon">${item.badge}</div>`;
     }
+    const base = item.cat === "pokemon" ? PKMN_IMG_BASE : TRNR_IMG_BASE;
     const lazyAttr = lazy ? 'loading="lazy"' : '';
-    return `<img src="${IMG_BASE + item.sprite}" alt="${item.name}" ${lazyAttr} onerror="this.outerHTML='<div class=\\'fallback-icon\\'>${item.name.slice(0, 4)}</div>'">`;
+    const shortLabel = item.name.slice(0, 5);
+    return `<img src="${base + item.sprite}" alt="${item.name}" ${lazyAttr} onerror="this.outerHTML='<div class=\\'fallback-icon\\'>${shortLabel}</div>'">`;
   }
+
+  function initCorrSelect() {
+    const sel = document.getElementById("corr-select");
+    const pkmnOpts = POKEMON_ITEMS.map(i => `<option value="${i.id}">[ポケモン] ${i.name}</option>`).join("");
+    const trnrOpts = TRAINER_ITEMS.map(i => `<option value="${i.id}">[トレーナー] ${i.name}</option>`).join("");
+    sel.innerHTML = `
+      <optgroup label="⚡ ポケモン (${POKEMON_ITEMS.length})">${pkmnOpts}</optgroup>
+      <optgroup label="🧢 女性トレーナー (${TRAINER_ITEMS.length})">${trnrOpts}</optgroup>
+    `;
+  }
+
+  window.switchMode = (mode) => {
+    currentMode = mode;
+    document.getElementById("mode-pokemon").classList.toggle("active", mode === "pokemon");
+    document.getElementById("mode-trainer").classList.toggle("active", mode === "trainer");
+    document.getElementById("search-input").placeholder = mode === "pokemon"
+      ? "🔍 ポケモン名で絞り込み（例：サーナイト、ピカチュウ...）"
+      : "🔍 トレーナー名で絞り込み（例：シロナ、ナンジャモ...）";
+    renderResultBoard();
+    renderVoteList();
+  };
 
   window.switchTab = (tab) => {
     ["result", "vote", "corr"].forEach(t => {
@@ -284,6 +504,14 @@
     if (tab === "corr") renderCorrelation();
   };
 
+  window.setCorrFilter = (filter) => {
+    corrFilterMode = filter;
+    ["all", "pokemon", "trainer"].forEach(f => {
+      document.getElementById("cfilter-" + f).classList.toggle("active", f === filter);
+    });
+    renderCorrelation();
+  };
+
   window.setCorrSort = (mode) => {
     corrSortMode = mode;
     document.getElementById("sort-avg").classList.toggle("active", mode === "avg");
@@ -291,12 +519,13 @@
     renderCorrelation();
   };
 
-  // 投票・変更リスト（現在の平均点が高い順に自動ソート）
+  // 投票・変更リスト
   window.renderVoteList = () => {
     const keyword = document.getElementById("search-input").value.trim();
     const container = document.getElementById("vote-list");
+    const targetList = getActiveList();
 
-    const sortedForVote = [...ITEMS].sort((a, b) => {
+    const sortedForVote = [...targetList].sort((a, b) => {
       const avgA = globalStats[a.id] ? globalStats[a.id].avg : -1;
       const avgB = globalStats[b.id] ? globalStats[b.id].avg : -1;
       return avgB - avgA;
@@ -336,6 +565,30 @@
       userScores[id] = score;
     }
     renderVoteList();
+  };
+
+  window.submitVote = async () => {
+    const btn = document.getElementById("submit-btn");
+    if (Object.keys(userScores).length === 0) {
+      alert("1つ以上評価を選択してください！");
+      return;
+    }
+    btn.disabled = true;
+    btn.innerText = "送信中...";
+    try {
+      await setDoc(doc(db, COLLECTION_NAME, voterId), {
+        scores: userScores,
+        updatedAt: Date.now()
+      });
+      await loadAllData();
+      btn.innerText = "評価を更新する（上書き保存）";
+      switchTab("result");
+    } catch (e) {
+      alert("送信に失敗しました: " + e.message);
+      btn.innerText = "評価を送信する";
+    } finally {
+      btn.disabled = false;
+    }
   };
 
   async function loadAllData() {
@@ -384,7 +637,8 @@
 
     if (allVotes.length === 0) return;
 
-    const evaluated = ITEMS.map(item => {
+    const targetList = getActiveList();
+    const evaluated = targetList.map(item => {
       const s = globalStats[item.id];
       if (!s || s.count === 0) return null;
       return { ...item, avg: s.avg, count: s.count };
@@ -407,11 +661,13 @@
     });
   }
 
-  // 相関・比較ランキング（全件表示＋全体平均との差分を指標として表示）
+  // 横断相関・比較ランキング（ポケモン⇔トレーナー相互対応）
   window.renderCorrelation = () => {
     const targetId = document.getElementById("corr-select").value;
-    const targetItem = ITEMS.find(i => i.id === targetId);
+    const targetItem = ALL_ITEMS.find(i => i.id === targetId);
     const resultDiv = document.getElementById("corr-result");
+
+    if (!targetItem) return;
 
     const fans = allVotes.filter(v => (v.scores[targetId] || 0) >= 8);
 
@@ -420,92 +676,72 @@
       return;
     }
 
-    const coStats = {};
-    fans.forEach(v => {
-      Object.entries(v.scores).forEach(([otherId, score]) => {
-        if (otherId === targetId) return;
-        if (!coStats[otherId]) coStats[otherId] = { sum: 0, count: 0 };
-        coStats[otherId].sum += score;
-        coStats[otherId].count += 1;
+    const candidates = ALL_ITEMS.filter(item => {
+      if (item.id === targetId) return false;
+      if (corrFilterMode !== "all" && item.cat !== corrFilterMode) return false;
+      return true;
+    });
+
+    const results = candidates.map(item => {
+      let fanSum = 0;
+      let fanCount = 0;
+      fans.forEach(f => {
+        if (f.scores[item.id] !== undefined) {
+          fanSum += f.scores[item.id];
+          fanCount += 1;
+        }
       });
-    });
+      if (fanCount === 0) return null;
 
-    const ranking = ITEMS.map(item => {
-      const s = coStats[item.id];
-      const g = globalStats[item.id];
-      if (!s || s.count === 0 || !g) return null;
-      const fanAvg = s.sum / s.count;
-      const diff = fanAvg - g.avg;
-      return { ...item, fanAvg, globalAvg: g.avg, diff, count: s.count };
-    }).filter(Boolean).sort((a, b) => {
-      if (corrSortMode === "diff") {
-        return b.diff - a.diff || b.fanAvg - a.fanAvg;
-      }
-      return b.fanAvg - a.fanAvg || b.diff - a.diff;
-    });
+      const fanAvg = fanSum / fanCount;
+      const globalAvg = globalStats[item.id] ? globalStats[item.id].avg : fanAvg;
+      const diff = fanAvg - globalAvg;
 
-    if (ranking.length === 0) {
-      resultDiv.innerHTML = `<div class="info" style="padding:20px;">他のポケモンの評価データがまだありません。</div>`;
+      return { ...item, fanAvg, fanCount, globalAvg, diff };
+    }).filter(Boolean);
+
+    if (results.length === 0) {
+      resultDiv.innerHTML = `<div class="info" style="padding:20px;">該当する比較データがありません。</div>`;
       return;
     }
 
-    resultDiv.innerHTML = `
-      <div class="info" style="margin-bottom:10px; color:#ffeb3b;">
-        「${targetItem.name}」に8点以上つけた ${fans.length}人 の評価一覧（全${ranking.length}体）
-      </div>
-      ${ranking.map((item, idx) => {
-        const diffSign = item.diff > 0 ? "+" : "";
-        const diffClass = item.diff > 0.005 ? "diff-plus" : (item.diff < -0.005 ? "diff-minus" : "diff-zero");
-        return `
-          <div class="corr-card">
-            <div class="corr-rank">${idx + 1}</div>
-            ${getIconHTML(item, false)}
-            <div class="corr-info">
-              <div class="corr-name">${item.name}</div>
-              <div class="corr-sub">全体平均: ${item.globalAvg.toFixed(2)}点（ファン内 ${item.count}人評価）</div>
+    if (corrSortMode === "avg") {
+      results.sort((a, b) => b.fanAvg - a.fanAvg || b.diff - a.diff);
+    } else {
+      results.sort((a, b) => b.diff - a.diff || b.fanAvg - a.fanAvg);
+    }
+
+    const headerInfo = `<div class="info" style="margin-bottom:8px;">「${targetItem.name}」を8点以上にしたファン <b>${fans.length}人</b> の傾向</div>`;
+
+    const cardsHTML = results.map((r, idx) => {
+      const sign = r.diff > 0.005 ? "+" : "";
+      const diffClass = r.diff > 0.05 ? "diff-plus" : (r.diff < -0.05 ? "diff-minus" : "diff-zero");
+      const tagClass = r.cat === "pokemon" ? "cat-pkmn" : "cat-trnr";
+      const tagLabel = r.cat === "pokemon" ? "ポケモン" : "トレーナー";
+
+      return `
+        <div class="corr-card">
+          <div class="corr-rank">${idx + 1}</div>
+          ${getIconHTML(r, true)}
+          <div class="corr-info">
+            <div class="corr-name-row">
+              <span class="cat-tag ${tagClass}">${tagLabel}</span>
+              <span class="corr-name">${r.name}</span>
             </div>
-            <div class="corr-score-box">
-              <div class="corr-main-val">${item.fanAvg.toFixed(2)}点</div>
-              <div class="corr-diff-val ${diffClass}">全体比 ${diffSign}${item.diff.toFixed(2)}</div>
-            </div>
+            <div class="corr-sub">ファン評価: ${r.fanCount}人 / 全体平均: ${r.globalAvg.toFixed(2)}点</div>
           </div>
-        `;
-      }).join("")}
-    `;
+          <div class="corr-score-box">
+            <div class="corr-main-val">${r.fanAvg.toFixed(2)}点</div>
+            <div class="corr-diff-val ${diffClass}">全体比 ${sign}${r.diff.toFixed(2)}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    resultDiv.innerHTML = headerInfo + cardsHTML;
   };
 
-  window.submitVote = async () => {
-    const entries = Object.entries(userScores);
-    if (entries.length === 0) {
-      alert("最低1つは点数をつけてから送信してください。");
-      return;
-    }
-
-    const btn = document.getElementById("submit-btn");
-    btn.disabled = true;
-    btn.innerText = "保存中...";
-
-    try {
-      await setDoc(doc(db, COLLECTION_NAME, voterId), {
-        scores: userScores,
-        updatedAt: Date.now()
-      });
-      alert("評価を保存・反映しました！（何度でも変更できます）");
-      btn.disabled = false;
-      btn.innerText = "評価を更新する（上書き保存）";
-      await loadAllData();
-      switchTab("result");
-    } catch (e) {
-      alert("送信エラーが発生しました: " + e.message);
-      btn.disabled = false;
-      btn.innerText = "評価を送信する";
-    }
-  };
-
-  // 相関・傾向のプルダウンを日本語50音順で生成
-  const sortedItems = [...ITEMS].sort((a, b) => a.name.localeCompare(b.name, "ja"));
-  document.getElementById("corr-select").innerHTML = sortedItems.map(i => `<option value="${i.id}">${i.name}</option>`).join("");
-
+  initCorrSelect();
   loadAllData();
 </script>
 </body>
