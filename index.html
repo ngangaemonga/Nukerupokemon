@@ -31,7 +31,7 @@
   .tier-item .name { font-size: 0.6rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
   .tier-item .score-badge { font-size: 0.62rem; background: #000b; color: #ffeb3b; padding: 1px 4px; border-radius: 3px; font-weight: bold; display: inline-block; margin-top: 2px; }
 
-  /* 代替アイコンバッジ（画像がない最新フォルム用） */
+  /* 代替アイコンバッジ */
   .fallback-icon { width: 46px; height: 46px; margin: 0 auto; border-radius: 6px; background: linear-gradient(135deg, #5c6bc0, #ec407a); display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: bold; color: #fff; text-align: center; line-height: 1.1; padding: 2px; box-sizing: border-box; }
 
   /* 検索・フィルター */
@@ -83,7 +83,7 @@
 <!-- 投票・変更画面 -->
 <div id="view-vote" style="display:none;">
   <div class="info" id="vote-status-msg">1〜10点で評価してください（何度でも変更できます）</div>
-  <input type="text" class="search-box" id="search-input" placeholder="🔍 名前で絞り込み（例：サーナイト、メガ...）" oninput="renderVoteList()">
+  <input type="text" class="search-box" id="search-input" placeholder="🔍 名前で絞り込み（例：サーナイト、ゾロアーク...）" oninput="renderVoteList()">
   <div id="vote-list"></div>
   <div class="submit-area">
     <button class="submit-btn" id="submit-btn" onclick="submitVote()">評価を送信する</button>
@@ -119,7 +119,7 @@
 
   const IMG_BASE = "https://raw.githubusercontent." + "com/PokeAPI/sprites/master/sprites/pokemon/";
 
-  // 全71体リスト（ご指定の順序・新規追加をすべて反映）
+  // 全94体リスト
   const ITEMS = [
     { id: "meloetta",        name: "メロエッタ",           sprite: "648.png" },
     { id: "meloetta_step",   name: "メロエッタ(ステップ)", sprite: "10018.png" },
@@ -131,6 +131,7 @@
     { id: "latias",          name: "ラティアス",           sprite: "380.png" },
     { id: "mawile",          name: "クチート",             sprite: "303.png" },
     { id: "mega_mawile",     name: "メガクチート",         sprite: "10052.png" },
+    { id: "petilil",         name: "チュリネ",             sprite: "548.png" },
     { id: "lilligant",       name: "ドレディア",           sprite: "549.png" },
     { id: "hisui_lilligant", name: "ヒスイドレディア",     sprite: "10237.png" },
     { id: "whimsicott",      name: "エルフーン",           sprite: "547.png" },
@@ -191,7 +192,29 @@
     { id: "vulpix",          name: "ロコン",               sprite: "37.png" },
     { id: "ninetales",       name: "キュウコン",           sprite: "38.png" },
     { id: "alola_vulpix",    name: "アローラロコン",       sprite: "10103.png" },
-    { id: "alola_ninetales", name: "アローラキュウコン",   sprite: "10104.png" }
+    { id: "alola_ninetales", name: "アローラキュウコン",   sprite: "10104.png" },
+    { id: "lapras",          name: "ラプラス",             sprite: "131.png" },
+    { id: "enamorus",        name: "ラブトロス",           sprite: "905.png" },
+    { id: "pichu",           name: "ピチュー",             sprite: "172.png" },
+    { id: "pikachu",         name: "ピカチュウ",           sprite: "25.png" },
+    { id: "raichu",          name: "ライチュウ",           sprite: "26.png" },
+    { id: "alola_raichu",    name: "アローラライチュウ",   sprite: "10100.png" },
+    { id: "plusle",          name: "プラスル",             sprite: "311.png" },
+    { id: "minun",           name: "マイナン",             sprite: "312.png" },
+    { id: "pachirisu",       name: "パチリス",             sprite: "417.png" },
+    { id: "emolga",          name: "エモンガ",             sprite: "587.png" },
+    { id: "dedenne",         name: "デデンネ",             sprite: "702.png" },
+    { id: "togedemaru",      name: "トゲデマル",           sprite: "777.png" },
+    { id: "morpeko",         name: "モルペコ",             sprite: "877.png" },
+    { id: "pawmi",           name: "パモ",                 sprite: "921.png" },
+    { id: "pawmo",           name: "パモット",             sprite: "922.png" },
+    { id: "pawmot",          name: "パーモット",           sprite: "923.png" },
+    { id: "lucario",         name: "ルカリオ",             sprite: "448.png" },
+    { id: "zeraora",         name: "ゼラオラ",             sprite: "807.png" },
+    { id: "zoroark",         name: "ゾロアーク",           sprite: "571.png" },
+    { id: "hisui_zoroark",   name: "ヒスイゾロアーク",     sprite: "10239.png" },
+    { id: "lugia",           name: "ルギア",               sprite: "249.png" },
+    { id: "heatran",         name: "ヒードラン",           sprite: "485.png" }
   ];
 
   const TIER_DEFS = [
@@ -203,17 +226,15 @@
     { rank: "D",  min: 0.0, label: "~3.4" }
   ];
 
-  // ブラウザごとの固有IDを取得・生成（何度でも上書き更新するため）
   let voterId = localStorage.getItem("tier_voter_uid");
   if (!voterId) {
     voterId = "u_" + Date.now() + "_" + Math.random().toString(36).substring(2, 10);
     localStorage.setItem("tier_voter_uid", voterId);
   }
 
-  let allVotes = []; // 全ユーザーの投票データ配列 [{ voterId, scores: { id: score } }, ...]
-  let userScores = {}; // 自分の現在の評価状態
+  let allVotes = [];
+  let userScores = {};
 
-  // 画像タグまたは代替バッジのHTML生成
   function getIconHTML(item, lazy = false) {
     if (item.badge) {
       return `<div class="fallback-icon">${item.badge}</div>`;
@@ -222,7 +243,6 @@
     return `<img src="${IMG_BASE + item.sprite}" alt="${item.name}" ${lazyAttr} onerror="this.outerHTML='<div class=\\'fallback-icon\\'>${item.name.slice(0, 4)}</div>'">`;
   }
 
-  // タブ切り替え
   window.switchTab = (tab) => {
     ["result", "vote", "corr"].forEach(t => {
       document.getElementById("tab-" + t).classList.toggle("active", t === tab);
@@ -231,7 +251,6 @@
     if (tab === "corr") renderCorrelation();
   };
 
-  // 投票リストの描画（検索フィルター対応）
   window.renderVoteList = () => {
     const keyword = document.getElementById("search-input").value.trim();
     const container = document.getElementById("vote-list");
@@ -265,7 +284,6 @@
     renderVoteList();
   };
 
-  // Firestoreから全投票データを読み込み
   async function loadAllData() {
     const snap = await getDocs(collection(db, COLLECTION_NAME));
     allVotes = [];
@@ -273,7 +291,6 @@
       const d = docSnap.data();
       if (d && d.scores) {
         allVotes.push({ id: docSnap.id, scores: d.scores });
-        // 自分の過去投票があれば復元
         if (docSnap.id === voterId) {
           userScores = { ...d.scores };
           document.getElementById("submit-btn").innerText = "評価を更新する（上書き保存）";
@@ -286,7 +303,6 @@
     renderVoteList();
   }
 
-  // 総合Tier表の描画
   function renderResultBoard() {
     const board = document.getElementById("result-board");
     board.innerHTML = TIER_DEFS.map(t => `
@@ -300,7 +316,6 @@
 
     if (allVotes.length === 0) return;
 
-    // 各アイテムの合計と人数を集計
     const stats = {};
     allVotes.forEach(v => {
       Object.entries(v.scores).forEach(([itemId, score]) => {
@@ -325,7 +340,6 @@
         <span class="name">${item.name}</span>
         <span class="score-badge">${item.avg.toFixed(2)}</span>
       `;
-      // タップでその子の相関分析へジャンプ
       el.onclick = () => {
         document.getElementById("corr-select").value = item.id;
         switchTab("corr");
@@ -334,13 +348,11 @@
     });
   }
 
-  // 相関・比較ランキングの描画
   window.renderCorrelation = () => {
     const targetId = document.getElementById("corr-select").value;
     const targetItem = ITEMS.find(i => i.id === targetId);
     const resultDiv = document.getElementById("corr-result");
 
-    // 対象を8点以上で評価した人の投票だけを抽出
     const fans = allVotes.filter(v => (v.scores[targetId] || 0) >= 8);
 
     if (fans.length === 0) {
@@ -387,7 +399,6 @@
     `;
   };
 
-  // 投票・更新の送信
   window.submitVote = async () => {
     const entries = Object.entries(userScores);
     if (entries.length === 0) {
@@ -416,10 +427,10 @@
     }
   };
 
-  // 相関セレクトボックスの初期化
-  document.getElementById("corr-select").innerHTML = ITEMS.map(i => `<option value="${i.id}">${i.name}</option>`).join("");
+  // 相関・傾向のプルダウンを日本語50音順で生成
+  const sortedItems = [...ITEMS].sort((a, b) => a.name.localeCompare(b.name, "ja"));
+  document.getElementById("corr-select").innerHTML = sortedItems.map(i => `<option value="${i.id}">${i.name}</option>`).join("");
 
-  // 初回データ読み込み
   loadAllData();
 </script>
 </body>
