@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>みんなで作るTier表（10点満点評価）</title>
+<style>
+  body { font-family: sans-serif; background: #181818; color: #fff; margin: 0; padding: 12px; }
+  h1 { font-size: 1.15rem; text-align: center; margin: 4px 0; }
+  .info { font-size: 0.78rem; color: #aaa; text-align: center; margin-bottom: 10px; }
+  
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tab { flex: 1; padding: 10px; background: #333; border: none; color: #fff; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.9rem; }
+  .tab.active { background: #e53935; }
+
+  .tier-row { display: flex; border: 1px solid #444; margin-bottom: 4px; background: #242424; min-height: 76px; }
+  .tier-label { width: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; font-size: 1.15rem; color: #111; flex-shrink: 0; }
+  .tier-label span { font-size: 0.58rem; font-weight: normal; }
+  .rank-SS { background: #ff5252; }
+  .rank-S  { background: #ff8a65; }
+  .rank-A  { background: #ffd54f; }
+  .rank-B  { background: #dce775; }
+  .rank-C  { background: #81c784; }
+  .rank-D  { background: #64b5f6; }
+  
+  .tier-items { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px; align-items: center; flex: 1; }
+  .tier-item { width: 60px; text-align: center; background: #333; border-radius: 4px; padding: 3px 2px; }
+  .tier-item img { width: 46px; height: 46px; object-fit: contain; display: block; margin: 0 auto; image-rendering: pixelated; }
+  .tier-item .name { font-size: 0.6rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .tier-item .score-badge { font-size: 0.62rem; background: #000b; color: #ffeb3b; padding: 1px 4px; border-radius: 3px; font-weight: bold; display: inline-block; margin-top: 2px; }
+
+  .rate-card { background: #242424; border: 1px solid #383838; border-radius: 8px; padding: 9px; margin-bottom: 8px; }
+  .rate-header { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+  .rate-header img { width: 46px; height: 46px; object-fit: contain; background: #333; border-radius: 6px; image-rendering: pixelated; }
+  .rate-header .title { font-weight: bold; font-size: 0.95rem; flex: 1; }
+  .rate-header .current-val { font-size: 0.85rem; color: #ffeb3b; font-weight: bold; }
+  
+  .score-buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .score-btn { padding: 8px 0; background: #333; border: 1px solid #555; color: #fff; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.9rem; }
+  .score-btn.active { background: #ff9800; color: #111; border-color: #ff9800; }
+
+  .submit-area { position: sticky; bottom: 8px; background: #181818ee; padding: 8px 0; }
+  .submit-btn { width: 100%; padding: 14px; background: #4caf50; color: #fff; border: none; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px #0008; }
+  .submit-btn:disabled { background: #555; }
+</style>
+</head>
+<body>
+
+<h1>🏆 みんなで作るTier表（10点満点評価）</h1>
+<div class="info" id="vote-count">総投票数: 読み込み中...</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('result')">📊 みんなの総合Tier</button>
+  <button class="tab" onclick="switchTab('vote')">🗳️ 10点満点で評価する</button>
+</div>
+
+<div id="view-result">
+  <div id="result-board"></div>
+</div>
+
+<div id="view-vote" style="display:none;">
+  <div class="info">各対象を1〜10点で評価してください（未選択は集計対象外）</div>
+  <div id="vote-list"></div>
+  <div class="submit-area">
+    <button class="submit-btn" id="submit-btn" onclick="submitVote()">評価を送信する</button>
+  </div>
+</div>
+
+<script type="module">
+  const FB_VER = "10.12.2";
+  const FB_HOST = "https://www.gstatic." + "com/firebasejs/" + FB_VER;
+  const { initializeApp } = await import(FB_HOST + "/firebase-app.js");
+  const { getFirestore, doc, getDoc, setDoc } = await import(FB_HOST + "/firebase-firestore.js");
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBM7zFW_Dga2lpto1CkeMi4cKyDfGgKghA",
+    authDomain: "nukerup0kem0n.firebaseapp." + "com",
+    projectId: "nukerup0kem0n",
+    storageBucket: "nukerup0kem0n.firebasestorage.app",
+    messagingSenderId: "1003122401764",
+    appId: "1:1003122401764:web:960db3a3990c77908da7f1",
+    measurementId: "G-9C8G2KKLV7"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const TOPIC_ID = "custom_tier_v1";
+
+  const IMG_BASE = "https://raw.githubusercontent." + "com/PokeAPI/sprites/master/sprites/pokemon/";
+
+  const ITEMS = [
+    { id: "meloetta",       name: "メロエッタ",         sprite: "648.png" },
+    { id: "mismagius",      name: "ムウマージ",         sprite: "429.png" },
+    { id: "flutter_mane",   name: "ハバタクカミ",       sprite: "987.png" },
+    { id: "kirlia",         name: "キルリア",           sprite: "281.png" },
+    { id: "gardevoir",      name: "サーナイト",         sprite: "282.png" },
+    { id: "latias",         name: "ラティアス",         sprite: "380.png" },
+    { id: "mawile",         name: "クチート",           sprite: "303.png" },
+    { id: "mega_mawile",    name: "メガクチート",       sprite: "10052.png" },
+    { id: "lilligant",      name: "ドレディア",         sprite: "549.png" },
+    { id: "hisui_lilligant",name: "ヒスイドレディア",   sprite: "10237.png" },
+    { id: "whimsicott",     name: "エルフーン",         sprite: "547.png" },
+    { id: "mesprit",        name: "エムリット",         sprite: "481.png" },
+    { id: "uxie",           name: "ユクシー",           sprite: "480.png" },
+    { id: "azelf",          name: "アグノム",           sprite: "482.png" },
+    { id: "tapu_lele",      name: "カプ・テテフ",       sprite: "786.png" },
+    { id: "tapu_fini",      name: "カプ・レヒレ",       sprite: "788.png" },
+    { id: "lurantis",       name: "ラランテス",         sprite: "754.png" },
+    { id: "lunala",         name: "ルナアーラ",         sprite: "792.png" },
+    { id: "nihilego",       name: "ウツロイド",         sprite: "793.png" },
+    { id: "pheromosa",      name: "フェローチェ",       sprite: "795.png" },
+    { id: "steenee",        name: "アママイコ",         sprite: "762.png" },
+    { id: "tsareena",       name: "アマージョ",         sprite: "763.png" },
+    { id: "amaura",         name: "アマルス",           sprite: "698.png" },
+    { id: "aurorus",        name: "アマルルガ",         sprite: "699.png" },
+    { id: "sylveon",        name: "ニンフィア",         sprite: "700.png" },
+    { id: "leafeon",        name: "リーフィア",         sprite: "470.png" },
+    { id: "glaceon",        name: "グレイシア",         sprite: "471.png" },
+    { id: "umbreon",        name: "ブラッキー",         sprite: "197.png" },
+    { id: "espeon",         name: "エーフィ",           sprite: "196.png" },
+    { id: "jolteon",        name: "サンダース",         sprite: "135.png" },
+    { id: "vaporeon",       name: "シャワーズ",         sprite: "134.png" },
+    { id: "flareon",        name: "ブースター",         sprite: "136.png" },
+    { id: "meowstic_f",     name: "ニャオニクス(めす)", sprite: "10025.png" },
+    { id: "meowscarada",    name: "マスカーニャ",       sprite: "908.png" },
+    { id: "jirachi",        name: "ジラーチ",           sprite: "385.png" },
+    { id: "shaymin_land",   name: "シェイミ(ランド)",   sprite: "492.png" },
+    { id: "celebi",         name: "セレビィ",           sprite: "251.png" },
+    { id: "mew",            name: "ミュウ",             sprite: "151.png" },
+    { id: "manaphy",        name: "マナフィ",           sprite: "490.png" },
+    { id: "phione",         name: "フィオネ",           sprite: "489.png" },
+    { id: "diancie",        name: "ディアンシー",       sprite: "719.png" },
+    { id: "magearna",       name: "マギアナ",           sprite: "801.png" }
+  ];
+
+  const TIER_DEFS = [
+    { rank: "SS", min: 9.0, label: "9.0~" },
+    { rank: "S",  min: 8.0, label: "8.0~" },
+    { rank: "A",  min: 6.5, label: "6.5~" },
+    { rank: "B",  min: 5.0, label: "5.0~" },
+    { rank: "C",  min: 3.5, label: "3.5~" },
+    { rank: "D",  min: 0.0, label: "~3.4" }
+  ];
+
+  let userScores = {};
+
+  window.switchTab = (tab) => {
+    document.querySelectorAll(".tab").forEach((t, i) => {
+      t.classList.toggle("active", (tab === "result" && i === 0) || (tab === "vote" && i === 1));
+    });
+    document.getElementById("view-result").style.display = tab === "result" ? "block" : "none";
+    document.getElementById("view-vote").style.display = tab === "vote" ? "block" : "none";
+  };
+
+  function renderVoteList() {
+    const container = document.getElementById("vote-list");
+    container.innerHTML = ITEMS.map(item => {
+      const current = userScores[item.id];
+      const buttonsHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => `
+        <button class="score-btn ${current === num ? 'active' : ''}" onclick="setScore('${item.id}', ${num})">${num}</button>
+      `).join("");
+
+      return `
+        <div class="rate-card">
+          <div class="rate-header">
+            <img src="${IMG_BASE + item.sprite}" alt="${item.name}" loading="lazy">
+            <div class="title">${item.name}</div>
+            <div class="current-val">${current ? current + "点" : "未評価"}</div>
+          </div>
+          <div class="score-buttons">${buttonsHTML}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  window.setScore = (id, score) => {
+    if (userScores[id] === score) {
+      delete userScores[id];
+    } else {
+      userScores[id] = score;
+    }
+    renderVoteList();
+  };
+
+  async function loadResults() {
+    const board = document.getElementById("result-board");
+    board.innerHTML = TIER_DEFS.map(t => `
+      <div class="tier-row">
+        <div class="tier-label rank-${t.rank}">${t.rank}<span>${t.label}</span></div>
+        <div class="tier-items" id="res-${t.rank}"></div>
+      </div>
+    `).join("");
+
+    const docRef = doc(db, "tiers_10pt", TOPIC_ID);
+    const snap = await getDoc(docRef);
+
+    if (!snap.exists()) {
+      document.getElementById("vote-count").innerText = "総投票数: 0票（まだ投票がありません）";
+      return;
+    }
+
+    const data = snap.data();
+    document.getElementById("vote-count").innerText = `総投票数: ${data.totalVotes || 0}票`;
+
+    const evaluated = ITEMS.map(item => {
+      const stat = data.scores?.[item.id];
+      if (!stat || stat.count === 0) return null;
+      return { ...item, avg: stat.sum / stat.count, count: stat.count };
+    }).filter(Boolean).sort((a, b) => b.avg - a.avg);
+
+    evaluated.forEach(item => {
+      const tier = TIER_DEFS.find(t => item.avg >= t.min) || TIER_DEFS[TIER_DEFS.length - 1];
+      const el = document.createElement("div");
+      el.className = "tier-item";
+      el.innerHTML = `
+        <img src="${IMG_BASE + item.sprite}" alt="${item.name}">
+        <span class="name">${item.name}</span>
+        <span class="score-badge">${item.avg.toFixed(2)}</span>
+      `;
+      document.getElementById(`res-${tier.rank}`).appendChild(el);
+    });
+  }
+
+  window.submitVote = async () => {
+    if (localStorage.getItem("voted_10pt_" + TOPIC_ID)) {
+      alert("すでに投票済みです！（1人1回まで）");
+      return;
+    }
+    const entries = Object.entries(userScores);
+    if (entries.length === 0) {
+      alert("最低1つは点数をつけてから送信してください。");
+      return;
+    }
+
+    const btn = document.getElementById("submit-btn");
+    btn.disabled = true;
+    btn.innerText = "送信中...";
+
+    const docRef = doc(db, "tiers_10pt", TOPIC_ID);
+    const snap = await getDoc(docRef);
+    const current = snap.exists() ? snap.data() : { totalVotes: 0, scores: {} };
+
+    current.totalVotes = (current.totalVotes || 0) + 1;
+    entries.forEach(([id, score]) => {
+      if (!current.scores[id]) current.scores[id] = { sum: 0, count: 0 };
+      current.scores[id].sum += score;
+      current.scores[id].count += 1;
+    });
+
+    await setDoc(docRef, current);
+    localStorage.setItem("voted_10pt_" + TOPIC_ID, "true");
+    alert("投票が完了しました！");
+    btn.innerText = "投票済み";
+    await loadResults();
+    switchTab("result");
+  };
+
+  renderVoteList();
+  loadResults();
+</script>
+</body>
+</html>
