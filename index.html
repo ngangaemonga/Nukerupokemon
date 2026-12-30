@@ -132,7 +132,11 @@
 <div id="view-corr" style="display:none;">
   <div class="info">選んだ対象を「8点以上」で高評価した人が、他に高く評価しているキャラを横断表示します</div>
   <div class="corr-box">
-    <span class="corr-label">① 基準にするキャラを選択（ポケモン＆トレーナー全277体）</span>
+    <span class="corr-label">① 基準にするキャラを選択（50音順）</span>
+    <div class="corr-cat-toggle">
+      <button class="ccat-btn active pkmn" id="ccat-pokemon" onclick="setCorrBaseCat('pokemon')">⚡ ポケモン</button>
+      <button class="ccat-btn trnr" id="ccat-trainer" onclick="setCorrBaseCat('trainer')">🧢 女性トレーナー</button>
+    </div>
     <select class="corr-select" id="corr-select" onchange="renderCorrelation()"></select>
   </div>
   <div class="filter-toggle">
