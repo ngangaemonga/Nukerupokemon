@@ -283,7 +283,30 @@
     { id: "machamp",           cat: "pokemon", name: "カイリキー",             sprite: "68.png" },
     { id: "makuhita",          cat: "pokemon", name: "マクノシタ",             sprite: "296.png" },
     { id: "tinkaton",          cat: "pokemon", name: "デカヌチャン",           sprite: "959.png" }
-  ];
+     { id: "charizard",         cat: "pokemon", name: "リザードン",           sprite: "6.png" },
+    { id: "blastoise",         cat: "pokemon", name: "カメックス",           sprite: "9.png" },
+    { id: "arbok",             cat: "pokemon", name: "アーボック",           sprite: "24.png" },
+    { id: "arcanine",          cat: "pokemon", name: "ウインディ",           sprite: "59.png" },
+    { id: "dragonite",         cat: "pokemon", name: "カイリュー",           sprite: "149.png" },
+    { id: "mewtwo",            cat: "pokemon", name: "ミュウツー",           sprite: "150.png" },
+    { id: "typhlosion",        cat: "pokemon", name: "バクフーン",           sprite: "157.png" },
+    { id: "suicune",           cat: "pokemon", name: "スイクン",             sprite: "245.png" },
+    { id: "garchomp",          cat: "pokemon", name: "ガブリアス",           sprite: "445.png" },
+    { id: "dialga",            cat: "pokemon", name: "ディアルガ",           sprite: "483.png" },
+    { id: "palkia",            cat: "pokemon", name: "パルキア",             sprite: "484.png" },
+    { id: "giratina",          cat: "pokemon", name: "ギラティナ",           sprite: "487.png" },
+    { id: "zebstrika",         cat: "pokemon", name: "ゼブライカ",           sprite: "523.png" },
+    { id: "virizion",          cat: "pokemon", name: "ビリジオン",           sprite: "640.png" },
+    { id: "keldeo",            cat: "pokemon", name: "ケルディオ",           sprite: "647.png" },
+    { id: "greninja",          cat: "pokemon", name: "ゲッコウガ",           sprite: "658.png" },
+    { id: "goodra",            cat: "pokemon", name: "ヌメルゴン",           sprite: "706.png" },
+    { id: "xerneas",           cat: "pokemon", name: "ゼルネアス",           sprite: "716.png" },
+    { id: "yveltal",           cat: "pokemon", name: "イベルタル",           sprite: "717.png" },
+    { id: "cinderace",         cat: "pokemon", name: "エースバーン",         sprite: "815.png" },
+    { id: "inteleon",          cat: "pokemon", name: "インテレオン",         sprite: "818.png" },
+    { id: "farigiraf",         cat: "pokemon", name: "リキキリン",           sprite: "981.png" },
+    { id: "koraidon",          cat: "pokemon", name: "コライドン",           sprite: "1007.png" }
+ ];
   // 女性トレーナー118名リスト（XY / Z-A分離、Showdownスプライト＆未収録フォールバック対応）
   const TRAINER_ITEMS = [
     // カントー・ジョウト
@@ -434,8 +457,35 @@
     { id: "tr_harujio_za",     cat: "trainer", name: "ハルジオ",             sprite: "harujio.png" },
     { id: "tr_gris_za",        cat: "trainer", name: "グリーズ",             sprite: "gris.png" },
     { id: "tr_ansha_za",       cat: "trainer", name: "アンシャ",             sprite: "ansha.png" },
-    { id: "tr_korrina_za",     cat: "trainer", name: "コルニ(Z-A)",          sprite: "korrina-za.png" }
-  ];
+    { id: "tr_korrina_za",     cat: "trainer", name: "コルニ(Z-A)",          sprite: "korrina-za.png" },
+    // 追加ネームド（ガラナ・ヒナタ）
+    { id: "tr_palina",         cat: "trainer", name: "ガラナ",               sprite: "palina.png" },
+    { id: "tr_solana",         cat: "trainer", name: "ヒナタ(レンジャー)",   sprite: "solana.png" },
+
+    // モブトレーナー
+    { id: "tr_sightseer_sm",   cat: "trainer", name: "かんこうきゃく(SM)",   sprite: "sightseerf.png" },
+    { id: "tr_ace_bw",         cat: "trainer", name: "エリートトレーナー(BW)",   sprite: "acetrainerf.png" },
+    { id: "tr_ace_bw2",        cat: "trainer", name: "エリートトレーナー(BW2)",  sprite: "acetrainerf-gen5bw2.png" },
+    { id: "tr_ace_xy",         cat: "trainer", name: "エリートトレーナー(XY)",   sprite: "acetrainerf-gen6xy.png" },
+    { id: "tr_ace_sm",         cat: "trainer", name: "エリートトレーナー(SM)",   sprite: "acetrainerf-gen7.png" },
+    { id: "tr_ace_lgpe",       cat: "trainer", name: "エリートトレーナー(ピカブイ)", sprite: "acetrainerf-lgpe.png" },
+    { id: "tr_rr_grunt_f",     cat: "trainer", name: "RR団したっぱ(女)",     sprite: "teamrainbowrocketgruntf.png" },
+    { id: "tr_furisode_black", cat: "trainer", name: "ふりそで(黒)",         sprite: "furisodegirl-black.png" },
+    { id: "tr_furisode_blue",  cat: "trainer", name: "ふりそで(青)",         sprite: "furisodegirl-blue.png" },
+    { id: "tr_furisode_pink",  cat: "trainer", name: "ふりそで(桃)",         sprite: "furisodegirl-pink.png" },
+    { id: "tr_furisode_white", cat: "trainer", name: "ふりそで(白)",         sprite: "furisodegirl-white.png" },
+    { id: "tr_pokekid_swsh",   cat: "trainer", name: "ポケモンごっこ(剣盾)", sprite: "pokekidf-gen8.png" },
+    { id: "tr_swimmer_hgss",   cat: "trainer", name: "ビキニのおねえさん(HGSS)", sprite: "swimmerf-gen4.png" },
+    { id: "tr_swimmer_bw",     cat: "trainer", name: "ビキニのおねえさん(BW)",   sprite: "swimmerf.png" },
+    { id: "tr_swimmer_xy",     cat: "trainer", name: "ビキニのおねえさん(XY)",   sprite: "swimmerf-gen6.png" },
+    { id: "tr_swimmer_oras",   cat: "trainer", name: "ビキニのおねえさん(ORAS)", sprite: "swimmerf2-gen6.png" },
+    { id: "tr_swimmer_sm",     cat: "trainer", name: "ビキニのおねえさん(SM)",   sprite: "swimmerf-gen7.png" },
+    { id: "tr_swimmer_bdsp",   cat: "trainer", name: "ビキニのおねえさん(BDSP)", sprite: "swimmerf-bdsp.png" },
+    { id: "tr_swimmer_swsh",   cat: "trainer", name: "ビキニのおねえさん(剣盾)", sprite: "swimmerf-gen8.png" },
+    { id: "tr_aether_f",       cat: "trainer", name: "エーテル財団しょくいん", sprite: "aetheremployeef.png" },
+    { id: "tr_nursery_bw2",    cat: "trainer", name: "ほいくし(BW2)",        sprite: "nurseryaide.png" },
+    { id: "tr_hexmaniac_xy",   cat: "trainer", name: "オカルトマニア(XY)",   sprite: "hexmaniac-gen6.png" }
+ ];
 
   const ALL_ITEMS = [...POKEMON_ITEMS, ...TRAINER_ITEMS];
 
