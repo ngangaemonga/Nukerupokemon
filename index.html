@@ -520,7 +520,8 @@
   let globalStats = {};
   let currentMode = "pokemon";   // "pokemon" or "trainer"
   let corrFilterMode = "all";    // "all", "pokemon", "trainer"
-  let corrSortMode = "avg";      // "avg" or "diff"
+  let corrBaseCat = "pokemon";   // "pokemon" or "trainer"
+ let corrSortMode = "avg";      // "avg" or "diff"
 
   function getActiveList() {
     return currentMode === "pokemon" ? POKEMON_ITEMS : TRAINER_ITEMS;
