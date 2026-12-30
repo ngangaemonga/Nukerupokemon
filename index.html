@@ -572,13 +572,17 @@
     renderCorrelation();
   };
 
-  // 投票・変更リスト
+    // 投票・変更リスト（自分が未評価のキャラを最上部に表示し、その下に評価済みを平均点順で表示）
   window.renderVoteList = () => {
     const keyword = document.getElementById("search-input").value.trim();
     const container = document.getElementById("vote-list");
     const targetList = getActiveList();
 
     const sortedForVote = [...targetList].sort((a, b) => {
+      const aUnrated = userScores[a.id] === undefined ? 0 : 1;
+      const bUnrated = userScores[b.id] === undefined ? 0 : 1;
+      if (aUnrated !== bUnrated) return aUnrated - bUnrated;
+
       const avgA = globalStats[a.id] ? globalStats[a.id].avg : -1;
       const avgB = globalStats[b.id] ? globalStats[b.id].avg : -1;
       return avgB - avgA;
@@ -590,26 +594,29 @@
       const current = userScores[item.id];
       const gStat = globalStats[item.id];
       const avgText = gStat ? `現在の平均: ${gStat.avg.toFixed(2)}点 (${gStat.count}票)` : "現在の平均: まだ評価なし";
+      const badgeLabel = current ? `${current}点` : `<span style="color:#ff7043;">★未評価</span>`;
 
       const buttonsHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => `
         <button class="score-btn ${current === num ? 'active' : ''}" onclick="setScore('${item.id}', ${num})">${num}</button>
       `).join("");
 
       return `
-        <div class="rate-card">
+        <div class="rate-card" style="${current === undefined ? 'border-color:#ff704366;' : ''}">
           <div class="rate-header">
             ${getIconHTML(item, true)}
             <div class="title-wrap">
               <div class="title">${item.name}</div>
               <div class="avg-sub">${avgText}</div>
             </div>
-            <div class="current-val">${current ? current + "点" : "未評価"}</div>
+            <div class="current-val">${badgeLabel}</div>
           </div>
           <div class="score-buttons">${buttonsHTML}</div>
         </div>
       `;
     }).join("");
   };
+
+  
 
   window.setScore = (id, score) => {
     if (userScores[id] === score) {
