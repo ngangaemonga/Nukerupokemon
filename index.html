@@ -541,16 +541,21 @@
     return `<img src="${base + item.sprite}" alt="${item.name}" ${lazyAttr} onerror="this.outerHTML='<div class=\\'fallback-icon\\'>${shortLabel}</div>'">`;
   }
 
+   window.setCorrBaseCat = (cat) => {
+    corrBaseCat = cat;
+    document.getElementById("ccat-pokemon").classList.toggle("active", cat === "pokemon");
+    document.getElementById("ccat-trainer").classList.toggle("active", cat === "trainer");
+    initCorrSelect();
+    renderCorrelation();
+  };
+
   function initCorrSelect() {
     const sel = document.getElementById("corr-select");
-    const pkmnOpts = POKEMON_ITEMS.map(i => `<option value="${i.id}">[ポケモン] ${i.name}</option>`).join("");
-    const trnrOpts = TRAINER_ITEMS.map(i => `<option value="${i.id}">[トレーナー] ${i.name}</option>`).join("");
-    sel.innerHTML = `
-      <optgroup label="⚡ ポケモン (${POKEMON_ITEMS.length})">${pkmnOpts}</optgroup>
-      <optgroup label="🧢 女性トレーナー (${TRAINER_ITEMS.length})">${trnrOpts}</optgroup>
-    `;
+    const list = corrBaseCat === "pokemon" ? POKEMON_ITEMS : TRAINER_ITEMS;
+    const sorted = [...list].sort((a, b) => a.name.localeCompare(b.name, "ja"));
+    sel.innerHTML = sorted.map(i => `<option value="${i.id}">${i.name}</option>`).join("");
   }
-
+ 
   window.switchMode = (mode) => {
     currentMode = mode;
     document.getElementById("mode-pokemon").classList.toggle("active", mode === "pokemon");
