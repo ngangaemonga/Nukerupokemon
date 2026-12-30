@@ -731,7 +731,8 @@
         <span class="name">${item.name}</span>
         <span class="score-badge">${item.avg.toFixed(2)}</span>
       `;
-      el.onclick = () => {
+          el.onclick = () => {
+        setCorrBaseCat(item.cat);
         document.getElementById("corr-select").value = item.id;
         switchTab("corr");
       };
